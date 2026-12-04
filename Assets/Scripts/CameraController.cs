@@ -84,11 +84,15 @@ public class CameraController : MonoBehaviour
             float wanted = distance;
             int mask = ~(1 << player.gameObject.layer);
 
-            if (Physics.SphereCast(target.position, 0.25f, dir, out RaycastHit hit,
+            if (Physics.SphereCast(target.position, 0.3f, dir, out RaycastHit hit,
                                    distance, mask, QueryTriggerInteraction.Ignore))
-                wanted = Mathf.Max(0.6f, hit.distance);
+            {
+                float safeDist = hit.distance - 0.2f;
+                wanted = Mathf.Clamp(safeDist, 0.6f, distance);
+            }
 
-            currentDist = Mathf.Lerp(currentDist, wanted, 10f * Time.deltaTime);
+            float lerpSpeed = (wanted < currentDist) ? 18f : 8f;
+            currentDist = Mathf.Lerp(currentDist, wanted, lerpSpeed * Time.deltaTime);
             Vector3 pos = target.position + dir * currentDist;
 
             Terrain terrain = Terrain.activeTerrain;
